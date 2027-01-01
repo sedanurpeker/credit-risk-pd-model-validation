@@ -1,0 +1,59 @@
+feature,bin,label,woe,points
+checking_account,A11,below 0 DM,-0.7590,24
+checking_account,A12,0 to 200 DM,-0.4120,31
+checking_account,A13,200 DM or more,0.1140,43
+checking_account,A14,no checking account,1.1760,66
+duration_months,"(-inf, 8.5]","(-inf, 8.5]",1.3890,73
+duration_months,"(8.5, 16.5]","(8.5, 16.5]",0.3120,48
+duration_months,"(16.5, 34.5]","(16.5, 34.5]",-0.1730,36
+duration_months,"(34.5, inf]","(34.5, inf]",-0.6580,25
+credit_history,A30,no credits taken or all paid back duly,-1.1180,21
+credit_history,A31,all credits at this bank paid back duly,-1.0460,22
+credit_history,A32,existing credits paid back duly till now,-0.0780,39
+credit_history,A33,delay in the past,-0.1360,38
+credit_history,A34,critical account or credits at other banks,0.6950,53
+savings,A61,below 100 DM,-0.2960,33
+savings,A62,100 to 500 DM,-0.1010,38
+savings,A63,500 to 1000 DM,0.6860,57
+savings,A64,1000 DM or more,0.9360,63
+savings,A65,unknown or none,0.8480,61
+credit_amount,"(-inf, 959.5]","(-inf, 959.5]",-0.3120,34
+credit_amount,"(959.5, 3913.5]","(959.5, 3913.5]",0.3130,47
+credit_amount,"(3913.5, 7760.5]","(3913.5, 7760.5]",-0.3110,34
+credit_amount,"(7760.5, inf]","(7760.5, inf]",-0.9570,19
+property,A121,real estate,0.4680,43
+property,A122,building society savings or life insurance,0.0500,41
+property,A123,car or other,-0.0330,40
+property,A124,unknown or none,-0.6810,37
+employment_since,A71,unemployed,-0.6820,27
+employment_since,A72,less than 1 year,-0.5750,29
+employment_since,A73,1 to 4 years,0.0770,42
+employment_since,A74,4 to 7 years,0.5080,51
+employment_since,A75,7 years or more,0.1940,44
+purpose,A40,new car,-0.1710,36
+purpose,A41,used car,0.5440,55
+purpose,A410,other,-0.2460,34
+purpose,A42,furniture or equipment,-0.1110,38
+purpose,A43,radio or television,0.3900,51
+purpose,A44,domestic appliances,-0.0720,39
+purpose,A45,repairs,-0.3540,31
+purpose,A46,education,-0.8890,17
+purpose,A48,retraining,0.2650,47
+purpose,A49,business,-0.2150,35
+other_installment_plans,A141,bank,-0.7430,25
+other_installment_plans,A142,stores,-0.3190,34
+other_installment_plans,A143,none,0.1770,44
+age,"(-inf, 25.5]","(-inf, 25.5]",-0.4530,33
+age,"(25.5, 34.5]","(25.5, 34.5]",-0.0650,39
+age,"(34.5, 52.5]","(34.5, 52.5]",0.4150,48
+age,"(52.5, inf]","(52.5, inf]",-0.2790,36
+housing,A151,rent,-0.4680,34
+housing,A152,own,0.2160,44
+housing,A153,for free,-0.4980,33
+installment_rate,"(-inf, 1.5]","(-inf, 1.5]",0.2840,51
+installment_rate,"(1.5, 2.5]","(1.5, 2.5]",0.2100,49
+installment_rate,"(2.5, 3.5]","(2.5, 3.5]",-0.1020,37
+installment_rate,"(3.5, inf]","(3.5, inf]",-0.1460,35
+other_debtors,A101,none,0.0090,41
+other_debtors,A102,co-applicant,-0.5840,31
+other_debtors,A103,guarantor,0.4560,48

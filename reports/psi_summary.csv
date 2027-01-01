@@ -1,4 +1,0 @@
-model,psi_train_vs_test
-Logistic Regression,0.034731389267463095
-Random Forest,0.09901833817922462
-Logistic Regression (Calibrated),0.03457476706750871
