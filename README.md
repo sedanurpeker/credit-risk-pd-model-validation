@@ -1,199 +1,92 @@
-<div align="center">
+# Credit Risk PD Model and Validation
 
-# Credit Risk PD Model Validation
-### Probability of Default (PD) Modeling & Model Validation
+[![CI](https://github.com/sedanurpeker/credit-risk-pd-model-validation/actions/workflows/ci.yml/badge.svg)](https://github.com/sedanurpeker/credit-risk-pd-model-validation/actions/workflows/ci.yml)
 
-An end-to-end credit risk modeling project that estimates the Probability of Default (PD) using the UCI German Credit dataset and evaluates model performance through discrimination, calibration, and stability metrics.
+Builds a credit scorecard on the German Credit data, validates its probability of default (PD) estimates and uses them for an approval cut-off and an expected credit loss example.
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-Numerical%20Computing-013243?logo=numpy&logoColor=white)
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-F7931E?logo=scikitlearn&logoColor=white)
-![SciPy](https://img.shields.io/badge/SciPy-Statistical%20Analysis-8CAAE6?logo=scipy&logoColor=white)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-11557C?logo=python&logoColor=white)
-![Seaborn](https://img.shields.io/badge/Seaborn-Data%20Visualization-4C72B0)
-![License](https://img.shields.io/badge/License-Academic%20Project-lightgrey)
+![Predicted PD and observed bad-credit rate by rating grade](figures/grade_backtest.png)
 
-</div>
+## Results
 
----
+Holdout sample of 300 loans:
 
-## English
+| Model | AUC | Gini | KS | Brier score |
+|---|---|---|---|---|
+| **Scorecard** | 0.804 | 0.608 | 0.486 | **0.159** |
+| Logistic Regression, calibrated | 0.803 | 0.606 | 0.498 | 0.161 |
+| Logistic Regression | 0.804 | 0.607 | 0.502 | 0.182 |
+| Random Forest | 0.799 | 0.598 | 0.481 | 0.175 |
 
-### Overview
+- The models rank loans equally well. The 95% interval of the scorecard AUC is 0.75 to 0.86.
+- The scorecard has the lowest Brier score, and its points can be explained to a customer.
+- The back-test finds no rating grade with a PD that is too low.
 
-This project develops and validates **Probability of Default (PD)** models using the **UCI Statlog (German Credit) dataset**. It compares Logistic Regression and Random Forest models, and applies sigmoid (Platt) calibration to Logistic Regression to improve the quality of predicted probabilities.
+## What it does
 
-The project focuses on model validation practices commonly used in credit risk analytics, including **ROC AUC, Gini, KS, Brier Score, Log Loss, calibration curves, and Population Stability Index (PSI)**.
+1. **Scorecard:** Weight of Evidence binning, feature selection with Information Value and a logistic regression converted to points.
+2. **Validation:** AUC with a bootstrap interval, Gini, KS, Brier score, calibration curve, PSI and a Jeffreys back-test for five rating grades.
+3. **Cut-off:** the approval limit that follows from the cost matrix of the dataset.
+4. **Expected credit loss:** a 12-month IFRS 9 example, PD x LGD x EAD, with three weighted scenarios.
+5. **SQL report:** exposure, risk and expected loss by rating grade.
 
-### Key Features
+Sex and nationality are left out of the scorecard.
 
-- **Credit risk data preparation** — load and inspect the German Credit dataset, prepare predictors, and map bad-credit observations to a binary default target
-- **PD model development** — train Logistic Regression and Random Forest classifiers
-- **Probability calibration** — apply sigmoid (Platt) calibration to Logistic Regression using 5-fold cross-validation on development data
-- **Discrimination analysis** — calculate ROC AUC, Gini coefficient, and KS statistic
-- **Calibration assessment** — compare predicted PD values with observed bad-credit rates using calibration curves, Brier Score, and Log Loss
-- **Stability assessment** — calculate PSI by comparing development and holdout predicted-score distributions
-- **Automated reporting** — generate validation metrics, visualizations, and a Markdown validation report
-- **Model persistence** — save fitted models as Joblib artifacts
+See the [validation report](reports/validation_report.md) for all results.
 
-### Model Performance
-
-Holdout results from the current run:
-
-| Model | ROC AUC | Gini | KS | Brier Score | Log Loss | PSI* |
-|---|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | 0.8037 | 0.6074 | 0.5016 | 0.1819 | 0.5402 | 0.0347 |
-| Random Forest | 0.7992 | 0.5983 | 0.4810 | 0.1753 | 0.5276 | 0.0990 |
-| Calibrated Logistic Regression | 0.8031 | 0.6062 | 0.4984 | **0.1606** | **0.4889** | 0.0346 |
-
-\*PSI in this project compares the development and random holdout score distributions. It is **not** a time-based population stability measurement.
-
-The calibrated Logistic Regression model achieved lower Brier Score and Log Loss than the uncalibrated Logistic Regression model in this holdout run, while maintaining a very similar AUC. Calibration should still be assessed with the plotted curve and, ideally, on larger and out-of-time samples.
-
-### Validation Visualizations
-
-#### ROC Curve
-![ROC Curve](figures/roc_curve.png)
-
-#### Calibration Curve
-![Calibration Curve](figures/calibration_curve.png)
-
-#### Development vs Holdout PD Score Distributions
-![Score Distribution](figures/score_distribution.png)
-
-#### PSI by Score Bin
-![PSI Score Bins](figures/psi_score_bins.png)
-
-### Dataset
-
-- **Source:** UCI Machine Learning Repository – Statlog (German Credit Data)
-- **Dataset ID:** 144
-- **Observations:** 1,000
-- **Predictors:** 20
-- **Target:** Good credit / Bad credit
-- **Target mapping:** Good credit = 0, Bad credit = 1
-- **Bad-credit share:** 30%
-
-Dataset page: https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data
-
-### Methodology
-
-1. Retrieve the German Credit dataset from the UCI Machine Learning Repository.
-2. Map the original target into a binary bad-credit indicator (`default_flag`).
-3. Split the data into development (70%) and holdout (30%) samples using stratified sampling.
-4. Build preprocessing pipelines:
-   - Numeric features: median imputation and standard scaling.
-   - Categorical features: most-frequent imputation and one-hot encoding.
-5. Train Logistic Regression and Random Forest models.
-6. Calibrate Logistic Regression probabilities using sigmoid calibration with 5-fold cross-validation on the development sample.
-7. Evaluate holdout discrimination, probability quality, calibration, and score-distribution stability.
-8. Export plots, CSV metrics, model artifacts, and the validation report.
-
-### Metrics Explained
-
-| Metric | Description |
+| Scorecard points | Approval cut-off |
 |---|---|
-| ROC AUC | Measures the model's ability to rank bad-credit cases above good-credit cases |
-| Gini | Calculated as `2 × AUC − 1` |
-| KS | Maximum separation between cumulative score distributions of bad and good cases |
-| Brier Score | Mean squared error of predicted probabilities; lower is better |
-| Log Loss | Probability-based loss that penalizes confident incorrect predictions; lower is better |
-| Calibration Curve | Compares average predicted PD with the observed bad-credit rate |
-| PSI | Measures the difference between two score distributions using fixed bins |
+| ![Score distribution of good and bad credits](figures/score_distribution.png) | ![Cost of each cut-off](figures/cutoff_cost.png) |
 
-### Project Structure
+## Example from the scorecard
 
-```text
-credit-risk-pd-model-validation/
-│
-├── data/
-├── figures/
-│   ├── roc_curve.png
-│   ├── calibration_curve.png
-│   ├── score_distribution.png
-│   └── psi_score_bins.png
-│
-├── models/
-│   ├── logistic_regression.joblib
-│   ├── random_forest.joblib
-│   └── logistic_regression_calibrated.joblib
-│
-├── reports/
-│   ├── validation_report.md
-│   ├── metrics_summary.csv
-│   └── psi_summary.csv
-│
-├── src/
-│   └── run_analysis.py
-│
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
+| Checking account | Points |
+|---|---|
+| Below 0 DM | 24 |
+| 0 to 200 DM | 31 |
+| 200 DM or more | 43 |
+| No checking account | 66 |
 
-### Setup
+More points mean lower risk. All bins are in [scorecard_points.csv](reports/scorecard_points.csv).
+
+## Run locally
+
+Requires Python 3.11 or later. The commands are for Windows Command Prompt.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/sedanurpeker/credit-risk-pd-model-validation.git
 cd credit-risk-pd-model-validation
-
-# 2. Create a virtual environment
 python -m venv .venv
-
-# Windows
 .venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-
-# 3. Install dependencies
-python -m pip install -r requirements.txt
-
-# 4. Run the analysis
-python src/run_analysis.py
+pip install -r requirements.txt
+python run_analysis.py
 ```
 
-The script downloads the dataset from UCI on the first run. Internet access is required.
+## Tests
 
-### Validation Notes & Limitations
+```bash
+pip install pytest
+python -m pytest
+```
 
-- The German Credit dataset is small (1,000 observations) and historical; results should be interpreted as an educational benchmark.
-- The dataset target is used as a bad-credit proxy. It is not independently verified against a regulatory default definition or a specified 12-month performance window.
-- A stratified random split is used because the dataset does not provide a suitable time index. Therefore, out-of-time validation cannot be performed with this dataset.
-- PSI compares random development and holdout score distributions. It does not demonstrate temporal portfolio stability or ongoing population drift.
-- Calibration results are sample-dependent. A lower Brier Score or Log Loss does not, by itself, prove perfect calibration.
-- No external validation, fairness assessment, reject-inference analysis, or independent implementation verification was performed.
-- The project is an educational portfolio demonstration and **must not be used to make real credit decisions**.
+## Project structure
 
-### License & Academic Use
+```text
+├── credit_risk/       Data, models, scorecard, metrics, decisions and charts
+├── data/              German Credit data and category labels
+├── figures/           Charts
+├── reports/           Validation report and result tables
+├── sql/               Rating grade report
+├── tests/             Tests
+└── run_analysis.py    Runs the whole analysis
+```
 
-This repository is an educational project created for portfolio and learning purposes. The dataset is provided by the UCI Machine Learning Repository; refer to the dataset page for its terms of use and citation details.
+## Limitations
 
----
+- The data has only 1,000 loans from the 1970s and no dates, so results over time cannot be tested.
+- Bad credits are oversampled (30%). The loss example rescales the PDs to assumed portfolio default rates.
+- The LGD, scenarios and weights are illustrative assumptions.
+- This is a learning project and must not be used for real credit decisions.
 
-## Türkçe
+## Data
 
-### Proje Hakkında
-
-Bu proje, **UCI German Credit** veri setini kullanarak müşterilerin temerrüde düşme olasılığını (**Probability of Default – PD**) tahmin eden modeller geliştirir ve bu modellerin performansını kredi riski model validasyonu metrikleriyle değerlendirir.
-
-Logistic Regression ve Random Forest modelleri karşılaştırılmış; Logistic Regression modeli ayrıca Sigmoid (Platt Scaling) yöntemiyle kalibre edilmiştir.
-
-### Öne Çıkan Özellikler
-
-- German Credit veri setinin indirilmesi ve hazırlanması
-- Logistic Regression ve Random Forest ile PD modeli geliştirme
-- 5 katlı çapraz doğrulama ile Sigmoid (Platt) kalibrasyonu
-- ROC AUC, Gini ve KS hesaplamaları
-- Calibration Curve, Brier Score ve Log Loss analizi
-- Geliştirme ve holdout örneklemleri arasında PSI hesaplaması
-- Grafiklerin, CSV metriklerinin ve validasyon raporunun otomatik oluşturulması
-- Eğitilmiş modellerin Joblib formatında kaydedilmesi
-
-### Önemli Metodoloji Notu
-
-German Credit veri setinde uygun bir tarih alanı bulunmadığından PSI, zamana göre değil rastgele ayrılmış geliştirme ve holdout örneklemlerinin tahmin skorları arasında hesaplanmıştır. Bu nedenle sonuçlar gerçek portföyün zaman içindeki kararlılığını kanıtlamaz.
-
-Bu çalışma eğitim ve portföy gösterimi amaçlıdır; gerçek kredi kararlarında kullanılmak üzere tasarlanmamıştır.
+Hofmann, H. (1994). [Statlog (German Credit Data)](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Column names were added and the category labels were shortened.
